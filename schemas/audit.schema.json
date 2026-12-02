@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kaungkhantko26/agent-security-audits/blob/main/schemas/audit.schema.json",
+  "title": "Independent Agent Skill Security Audit (KSR format)",
+  "description": "Community draft format used by KiiDev Security Research to describe a commit-specific security audit of an AI agent skill. This is NOT an official Skills.sh, Vercel, Snyk or Socket format and Skills.sh does not currently document support for it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "auditId",
+    "assessmentStatus",
+    "auditor",
+    "aiAssistance",
+    "target",
+    "audit",
+    "overallRisk",
+    "findingCounts",
+    "findings",
+    "externalAssessments",
+    "disclosure",
+    "reportUrl",
+    "limitations",
+    "platformCompatibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Version of this format, not of the audit."
+    },
+    "auditId": {
+      "type": "string",
+      "pattern": "^KSR-\\d{4}-\\d{3}$"
+    },
+    "assessmentStatus": {
+      "enum": ["draft", "pending-human-verification", "published", "disputed", "superseded", "withdrawn"],
+      "description": "Lifecycle state of this audit record."
+    },
+    "auditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "githubUsername", "githubProfile", "organization", "role"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "githubUsername": { "type": "string", "minLength": 1 },
+        "githubProfile": { "type": "string", "format": "uri" },
+        "organization": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "researchRepository": { "type": "string", "format": "uri" }
+      }
+    },
+    "aiAssistance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["used", "description", "humanVerification"],
+      "properties": {
+        "used": { "type": "boolean" },
+        "description": { "type": "string", "minLength": 1 },
+        "humanVerification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["pending", "completed"] },
+            "verifiedBy": { "type": "string" },
+            "verifiedAt": { "type": "string", "format": "date-time" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "status": { "const": "completed" } } },
+              "then": { "required": ["verifiedBy", "verifiedAt"] }
+            }
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "skillName", "listingUrl", "commitSha", "commitUrl"],
+      "properties": {
+        "repository": { "type": "string", "format": "uri" },
+        "skillName": { "type": "string", "minLength": 1 },
+        "skillPath": { "type": "string" },
+        "listingUrl": { "type": "string", "format": "uri" },
+        "commitSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "commitUrl": { "type": "string", "format": "uri" },
+        "commitDate": { "type": "string", "format": "date-time" },
+        "commitCountAtAudit": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timestamp", "methodology", "targetCodeExecuted", "toolsUsed"],
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "methodology": { "enum": ["static-source-code-analysis", "dynamic-analysis", "hybrid"] },
+        "targetCodeExecuted": {
+          "type": "boolean",
+          "description": "True only if any code or install command from the target was executed during the audit."
+        },
+        "toolsUsed": { "type": "array", "items": { "type": "string" } },
+        "methodologyUrl": { "type": "string", "format": "uri" }
+      }
+    },
+    "overallRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rating", "rationale", "confirmedVulnerabilityCount"],
+      "properties": {
+        "rating": { "enum": ["informational", "low", "medium", "medium-high", "high", "critical"] },
+        "rationale": { "type": "string", "minLength": 1 },
+        "confirmedVulnerabilityCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findingCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low", "informational"],
+      "properties": {
+        "critical": { "type": "integer", "minimum": 0 },
+        "high": { "type": "integer", "minimum": 0 },
+        "medium": { "type": "integer", "minimum": 0 },
+        "low": { "type": "integer", "minimum": 0 },
+        "informational": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "externalAssessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "reportedResult", "source", "verifiedByAuditor", "auditorPosition"],
+        "properties": {
+          "provider": { "type": "string" },
+          "reportedResult": { "type": "string" },
+          "source": { "type": "string" },
+          "verifiedByAuditor": { "type": "boolean" },
+          "auditorPosition": { "type": "string" }
+        }
+      }
+    },
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "policyUrl"],
+      "properties": {
+        "status": {
+          "enum": ["not-started", "drafted-unsent", "owner-notified", "owner-responded", "remediated", "public", "no-owner-contact-possible"]
+        },
+        "policyUrl": { "type": "string", "format": "uri" },
+        "ownerNotifiedAt": { "type": "string", "format": "date-time" },
+        "publicAfter": { "type": "string", "format": "date" },
+        "notes": { "type": "string" }
+      }
+    },
+    "reportUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "Canonical location of the human-readable report once published."
+    },
+    "sarifPath": { "type": "string" },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "platformCompatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["officiallySupportedBySkillsSh", "note"],
+      "properties": {
+        "officiallySupportedBySkillsSh": { "const": false },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "severity": { "enum": ["critical", "high", "medium", "low", "informational"] },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "classification",
+        "severity",
+        "confidence",
+        "verificationStatus",
+        "description",
+        "impact",
+        "evidence",
+        "remediation"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^F-\\d{2}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "classification": {
+          "enum": [
+            "confirmed-vulnerability",
+            "conditional-risk",
+            "insecure-design-pattern",
+            "informational-observation",
+            "unverified-claim"
+          ]
+        },
+        "severity": { "$ref": "#/$defs/severity" },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "verificationStatus": {
+          "enum": ["verified-in-source", "partially-verified", "unverified"]
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "preconditions": { "type": "string" },
+        "impact": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence" }
+        },
+        "remediation": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "mitigationsPresent": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["source", "git-metadata", "external-metadata", "absence-check"] },
+        "description": { "type": "string" },
+        "path": { "type": "string" },
+        "startLine": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "permalink": { "type": "string", "format": "uri" },
+        "excerpt": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "source" } } },
+          "then": { "required": ["path", "startLine", "endLine", "permalink", "excerpt"] }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "registryVersion": "0.1.0",
+  "publisher": {
+    "name": "Kaung Khant Ko",
+    "organization": "KiiDev Security Research",
+    "githubProfile": "https://github.com/kaungkhantko26",
+    "repository": "https://github.com/kaungkhantko26/agent-security-audits"
+  },
+  "disclaimer": "This is a self-published index of independent security audits by one researcher. It is not an official Skills.sh, Vercel, Snyk or Socket registry, and Skills.sh does not currently document support for this format. AI-assisted assessments are subject to human verification.",
+  "schema": "schemas/audit.schema.json",
+  "audits": [
+    {
+      "auditId": "KSR-2026-001",
+      "path": "audits/2026/KSR-2026-001-lean-agent",
+      "skillName": "lean-agent",
+      "repository": "https://github.com/thelapyae/lean-agent",
+      "listingUrl": "https://skills.sh/thelapyae/lean-agent/lean-agent",
+      "commitSha": "d00dfdd3819de93c6a0eb797f6d5ece81fee418d",
+      "auditTimestamp": "2026-12-02T10:40:32Z",
+      "methodology": "static-source-code-analysis",
+      "overallRisk": "medium",
+      "assessmentStatus": "pending-human-verification",
+      "disclosureStatus": "drafted-unsent",
+      "reportUrl": "https://github.com/kaungkhantko26/agent-security-audits/blob/main/audits/2026/KSR-2026-001-lean-agent/REPORT.md",
+      "auditJson": "audits/2026/KSR-2026-001-lean-agent/audit.json",
+      "sarif": "audits/2026/KSR-2026-001-lean-agent/audit.sarif"
+    }
+  ]
+}
