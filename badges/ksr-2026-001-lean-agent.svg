@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="486" height="22" role="img" aria-label="Independent audit KiiDev Security Research KSR-2026-001: Remediation Recommended, Medium risk, static analysis">
+  <title>Independent audit by KiiDev Security Research. KSR-2026-001, lean-agent. Remediation Recommended. Medium risk. Static analysis. Not an official Skills.sh, Snyk or Vercel result.</title>
+  <linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+  <clipPath id="r"><rect width="486" height="22" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="214" height="22" fill="#2b3340"/>
+    <rect x="214" width="272" height="22" fill="#a86a00"/>
+    <rect width="486" height="22" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="start" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="8" y="15">independent audit · KiiDev · KSR-2026-001</text>
+    <text x="222" y="15">Remediation Recommended · Medium · Static</text>
+  </g>
+</svg>

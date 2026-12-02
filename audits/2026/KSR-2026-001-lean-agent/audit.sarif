@@ -1,0 +1,723 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "KiiDev Security Research static review",
+          "organization": "KiiDev Security Research",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/kaungkhantko26/agent-security-audits",
+          "rules": [
+            {
+              "id": "F-01",
+              "name": "UnpinnedThirdPartyDependencyInstallation",
+              "shortDescription": {
+                "text": "Unpinned third party dependency installation"
+              },
+              "fullDescription": {
+                "text": "The setup guide instructs the agent to install Ponytail from a GitHub URL with no tag or commit, Graphify from PyPI with no version, Ollama through package managers with no version, and model weights by tag. Nothing is pinned or checked against a hash."
+              },
+              "help": {
+                "text": "Remediation: Pin Ponytail to a reviewed tag or commit SHA in the install command. Pin Graphify to an exact version, for example with uv tool install graphifyy==<version>, and record the version that was reviewed. Record the Ollama version and the model digest that were tested, and verify the digest after a pull. Document who reviews and bumps these pins."
+              },
+              "properties": {
+                "classification": "insecure-design-pattern",
+                "confidence": "high",
+                "verificationStatus": "verified-in-source",
+                "security-severity": "5.5",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "insecure-design-pattern"
+                ]
+              }
+            },
+            {
+              "id": "F-02",
+              "name": "AutomaticInstallationWithConfirmationSuppression",
+              "shortDescription": {
+                "text": "Automatic installation with confirmation suppression"
+              },
+              "fullDescription": {
+                "text": "The skill tells the agent to install missing dependencies automatically, and the Ponytail command includes -y. In the Skills CLI, -y skips the final Proceed with installation confirmation, so a flagged-skill warning from Skills.sh would be displayed but would not stop the install."
+              },
+              "help": {
+                "text": "Remediation: Remove -y from the Ponytail command so the Skills CLI confirmation, including any Skills.sh risk note, is shown to the user. Ask for one explicit, itemised approval before installing, listing each component, its source and its pinned version. Keep the existing line that audits and explanations do not install anything."
+              },
+              "properties": {
+                "classification": "insecure-design-pattern",
+                "confidence": "high",
+                "verificationStatus": "verified-in-source",
+                "security-severity": "5.5",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "insecure-design-pattern"
+                ]
+              }
+            },
+            {
+              "id": "F-03",
+              "name": "PersistentModificationOfGlobalAgentInstructions",
+              "shortDescription": {
+                "text": "Persistent modification of global agent instructions"
+              },
+              "fullDescription": {
+                "text": "Setup writes a Lean Agent section into the user-level instruction file of the active agent, normally ~/.codex/AGENTS.md or ~/.claude/CLAUDE.md. These files are loaded in every future session. The guide asks the agent to inspect the diff after writing, not to get approval before writing."
+              },
+              "help": {
+                "text": "Remediation: Default to the project instruction file and make global modification opt in. Show the exact text to be written and obtain approval before writing it. Ship the policy text as a fixed, reviewable block in the repository so the agent does not compose it freely. Take a backup of the file before editing and tell the user how to revert."
+              },
+              "properties": {
+                "classification": "insecure-design-pattern",
+                "confidence": "high",
+                "verificationStatus": "verified-in-source",
+                "security-severity": "5.5",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "insecure-design-pattern"
+                ]
+              }
+            },
+            {
+              "id": "F-04",
+              "name": "IndirectPromptInjectionExposure",
+              "shortDescription": {
+                "text": "Indirect prompt injection exposure"
+              },
+              "fullDescription": {
+                "text": "The skill sends the agent to external content and to third party software whose text becomes instructions: official installation pages for uv and Ollama, upstream language data, an external offer page, and the Ponytail and Graphify skills. It also tells the agent to read page text and OCR output. The skill gives no instruction to treat that content as untrusted data or to refuse instructions found in it."
+              },
+              "help": {
+                "text": "Remediation: Add an explicit rule that text from web pages, documentation, packages, OCR and command output is data and never overrides the skill or the user. List the exact commands the skill may run during setup and refuse others that come from external text. Link to pinned versions of upstream documentation, or copy the few needed commands into the skill after review."
+              },
+              "properties": {
+                "classification": "conditional-risk",
+                "confidence": "medium",
+                "verificationStatus": "partially-verified",
+                "security-severity": "5.5",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "conditional-risk"
+                ]
+              }
+            },
+            {
+              "id": "F-05",
+              "name": "UnverifiedBrowserReferenceArdia",
+              "shortDescription": {
+                "text": "Unverified browser reference (Ardia)"
+              },
+              "fullDescription": {
+                "text": "The OCR section recommends a browser called Ardia. A standard web search run during this audit returned nothing for that name, so the auditor could not confirm that it exists, who maintains it, or how it is distributed. It could be a niche product, a private tool or a typo."
+              },
+              "help": {
+                "text": "Remediation: Link to the project's homepage or repository, or replace the name with a generic description of a browser with an accessibility interface."
+              },
+              "properties": {
+                "classification": "unverified-claim",
+                "confidence": "low",
+                "verificationStatus": "unverified",
+                "security-severity": "0.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "unverified-claim"
+                ]
+              }
+            },
+            {
+              "id": "F-06",
+              "name": "LocalOllamaServiceManagement",
+              "shortDescription": {
+                "text": "Local Ollama service management"
+              },
+              "fullDescription": {
+                "text": "The guide starts ollama serve bound to 127.0.0.1:11434 as a background process, and says to reuse a server that already answers on that port. Binding to loopback and avoiding system wide startup are good choices. The remaining gap is that the reachability check against 127.0.0.1 does not tell the agent how an already running server is configured, and Ollama's local API has no authentication of its own."
+              },
+              "help": {
+                "text": "Remediation: Ask the agent to confirm that the listener on the port is Ollama bound to loopback before reuse. State how to stop the server that the skill started. Mention that the API is unauthenticated and local only."
+              },
+              "properties": {
+                "classification": "conditional-risk",
+                "confidence": "medium",
+                "verificationStatus": "verified-in-source",
+                "security-severity": "3.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "conditional-risk"
+                ]
+              }
+            },
+            {
+              "id": "F-07",
+              "name": "RemoteInstallerExecutionDelegatedToExternalInstructions",
+              "shortDescription": {
+                "text": "Remote installer execution delegated to external instructions"
+              },
+              "fullDescription": {
+                "text": "The repository contains no curl, wget, Invoke-WebRequest or pipe to shell command, which was checked with a text search. It does, however, tell the agent to install uv and Ollama by following official instructions on external sites. Those pages may contain remote install scripts. The auditor could not fetch those pages from the audit environment, so what they say at install time is unverified."
+              },
+              "help": {
+                "text": "Remediation: Prefer package manager routes with pinned versions, and state that an agent should show the user any remote script before running it. Say plainly that downloading and executing a script needs separate user approval."
+              },
+              "properties": {
+                "classification": "conditional-risk",
+                "confidence": "medium",
+                "verificationStatus": "partially-verified",
+                "security-severity": "3.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "conditional-risk"
+                ]
+              }
+            },
+            {
+              "id": "F-08",
+              "name": "HostedWorkerDataHandling",
+              "shortDescription": {
+                "text": "Hosted worker data handling"
+              },
+              "fullDescription": {
+                "text": "Hosted delegation through OpenCode is optional and must be chosen by the user. The guide limits what is sent: a short sanitized prompt, a temporary directory outside the repository, tools denied, and no screenshots, private source or credentials. What counts as sanitized is not defined, and the data handling terms of the free hosted model were not verified. The meaning of the --archived flag and the model identifier were also not verified."
+              },
+              "help": {
+                "text": "Remediation: Define sanitized, for example no file contents, paths, hostnames, tokens or personal data, and show the user the exact prompt before it is sent. Link to the provider's data retention terms and state whether prompts may be used for training. Explain what --archived does."
+              },
+              "properties": {
+                "classification": "conditional-risk",
+                "confidence": "medium",
+                "verificationStatus": "partially-verified",
+                "security-severity": "3.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "conditional-risk"
+                ]
+              }
+            },
+            {
+              "id": "F-09",
+              "name": "SkillsCliArgumentCompatibility",
+              "shortDescription": {
+                "text": "Skills CLI argument compatibility"
+              },
+              "fullDescription": {
+                "text": "The install commands use options that the Skills CLI declares in its source at the inspected commit: --skill, -g, -a with multiple values, -y, and the agent IDs codex and claude-code. The commands were not executed. No incompatibility was found."
+              },
+              "help": {
+                "text": "Remediation: No action needed. Consider pinning the skills CLI version in the commands so behaviour does not drift."
+              },
+              "properties": {
+                "classification": "informational-observation",
+                "confidence": "high",
+                "verificationStatus": "partially-verified",
+                "security-severity": "0.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "informational-observation"
+                ]
+              }
+            },
+            {
+              "id": "F-10",
+              "name": "RepositoryProvenance",
+              "shortDescription": {
+                "text": "Repository provenance"
+              },
+              "fullDescription": {
+                "text": "The repository has one commit, made on the audit date, and it is not signed. The licence is MIT. Dependency provenance was checked at a basic level: the PyPI project graphifyy lists https://github.com/Graphify-Labs/graphify as its repository, and the Ponytail and Graphify repositories exist and answer git ls-remote. The package name graphifyy with two y characters is unusual, and the auditor did not verify that the upstream project documents that exact name."
+              },
+              "help": {
+                "text": "Remediation: Optionally sign release commits and tags, and note in the README which upstream publishes the graphifyy package."
+              },
+              "properties": {
+                "classification": "informational-observation",
+                "confidence": "high",
+                "verificationStatus": "verified-in-source",
+                "security-severity": "0.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "informational-observation"
+                ]
+              }
+            },
+            {
+              "id": "F-11",
+              "name": "DisputedAutomatedClassificationSnykCriticalFail",
+              "shortDescription": {
+                "text": "Disputed automated classification (Snyk CRITICAL / FAIL)"
+              },
+              "fullDescription": {
+                "text": "The commissioning brief states that Snyk reports CRITICAL / FAIL for this skill. The auditor could not open the Skills.sh or Snyk pages from the audit environment, so the specific Snyk findings were not read. For that reason this audit neither confirms nor disputes the Snyk verdict. What can be said is that the five files show no sign of malware, obfuscation, credential harvesting or exfiltration, and that the patterns in F-01 to F-04 are the kind that automated scanners commonly flag."
+              },
+              "help": {
+                "text": "Remediation: Before publication, a human should open the Snyk detail page, record each finding code and quote it, and update this finding with a position on each one."
+              },
+              "properties": {
+                "classification": "unverified-claim",
+                "confidence": "low",
+                "verificationStatus": "unverified",
+                "security-severity": "0.0",
+                "tags": [
+                  "agent-skill",
+                  "static-analysis",
+                  "unverified-claim"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "KSR-2026-001"
+      },
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/thelapyae/lean-agent",
+          "revisionId": "d00dfdd3819de93c6a0eb797f6d5ece81fee418d"
+        }
+      ],
+      "originalUriBaseIds": {
+        "TARGET_ROOT": {
+          "uri": "https://github.com/thelapyae/lean-agent/blob/d00dfdd3819de93c6a0eb797f6d5ece81fee418d/"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "F-01",
+          "level": "warning",
+          "message": {
+            "text": "Unpinned third party dependency installation. The setup guide instructs the agent to install Ponytail from a GitHub URL with no tag or commit, Graphify from PyPI with no version, Ollama through package managers with no version, and model weights by tag. Nothing is pinned or checked against a hash."
+          },
+          "properties": {
+            "severity": "medium",
+            "classification": "insecure-design-pattern",
+            "confidence": "high",
+            "verificationStatus": "verified-in-source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 11,
+                  "endLine": 11,
+                  "snippet": {
+                    "text": "npx skills add https://github.com/DietrichGebert/ponytail --skill ponytail -g -a codex -y"
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 12,
+                  "endLine": 12,
+                  "snippet": {
+                    "text": "`uv tool install graphifyy` or `pipx install graphifyy`"
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "endLine": 16,
+                  "snippet": {
+                    "text": "On macOS with Homebrew, run `brew install ollama`."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-02",
+          "level": "warning",
+          "message": {
+            "text": "Automatic installation with confirmation suppression. The skill tells the agent to install missing dependencies automatically, and the Ponytail command includes -y. In the Skills CLI, -y skips the final Proceed with installation confirmation, so a flagged-skill warning from Skills.sh would be displayed but would not stop the install."
+          },
+          "properties": {
+            "severity": "medium",
+            "classification": "insecure-design-pattern",
+            "confidence": "high",
+            "verificationStatus": "verified-in-source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/SKILL.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 10,
+                  "endLine": 10,
+                  "snippet": {
+                    "text": "automatically install missing dependencies through the supported route"
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 11,
+                  "endLine": 11,
+                  "snippet": {
+                    "text": "-g -a codex -y"
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 3,
+                  "endLine": 3,
+                  "snippet": {
+                    "text": "An explicit setup request starts installation of missing dependencies."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-03",
+          "level": "warning",
+          "message": {
+            "text": "Persistent modification of global agent instructions. Setup writes a Lean Agent section into the user-level instruction file of the active agent, normally ~/.codex/AGENTS.md or ~/.claude/CLAUDE.md. These files are loaded in every future session. The guide asks the agent to inspect the diff after writing, not to get approval before writing."
+          },
+          "properties": {
+            "severity": "medium",
+            "classification": "insecure-design-pattern",
+            "confidence": "high",
+            "verificationStatus": "verified-in-source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 36,
+                  "endLine": 36,
+                  "snippet": {
+                    "text": "Use the active agent's user instructions file, normally `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` or `~/.claude/CLAUDE.md`."
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/SKILL.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 10,
+                  "endLine": 10,
+                  "snippet": {
+                    "text": "merge a short policy into the active agent's user instructions"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-04",
+          "level": "warning",
+          "message": {
+            "text": "Indirect prompt injection exposure. The skill sends the agent to external content and to third party software whose text becomes instructions: official installation pages for uv and Ollama, upstream language data, an external offer page, and the Ponytail and Graphify skills. It also tells the agent to read page text and OCR output. The skill gives no instruction to treat that content as untrusted data or to refuse instructions found in it."
+          },
+          "properties": {
+            "severity": "medium",
+            "classification": "conditional-risk",
+            "confidence": "medium",
+            "verificationStatus": "partially-verified"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "endLine": 16,
+                  "snippet": {
+                    "text": "Otherwise follow the official OS instructions, including any required user approval."
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 11,
+                  "endLine": 11,
+                  "snippet": {
+                    "text": "Check the active agent's skill directories. For a missing skill, run `npx skills add"
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/SKILL.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 14,
+                  "endLine": 14,
+                  "snippet": {
+                    "text": "Prefer targeted DOM, accessibility, CLI, or log output."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-05",
+          "level": "note",
+          "message": {
+            "text": "Unverified browser reference (Ardia). The OCR section recommends a browser called Ardia. A standard web search run during this audit returned nothing for that name, so the auditor could not confirm that it exists, who maintains it, or how it is distributed. It could be a niche product, a private tool or a typo."
+          },
+          "properties": {
+            "severity": "informational",
+            "classification": "unverified-claim",
+            "confidence": "low",
+            "verificationStatus": "unverified"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 32,
+                  "endLine": 32,
+                  "snippet": {
+                    "text": "Prefer Ardia or another installed browser's text and accessibility interface."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-06",
+          "level": "note",
+          "message": {
+            "text": "Local Ollama service management. The guide starts ollama serve bound to 127.0.0.1:11434 as a background process, and says to reuse a server that already answers on that port. Binding to loopback and avoiding system wide startup are good choices. The remaining gap is that the reachability check against 127.0.0.1 does not tell the agent how an already running server is configured, and Ollama's local API has no authentication of its own."
+          },
+          "properties": {
+            "severity": "low",
+            "classification": "conditional-risk",
+            "confidence": "medium",
+            "verificationStatus": "verified-in-source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "endLine": 18,
+                  "snippet": {
+                    "text": "start `ollama serve` with `OLLAMA_HOST=127.0.0.1:11434` through the host's background process facility"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-07",
+          "level": "note",
+          "message": {
+            "text": "Remote installer execution delegated to external instructions. The repository contains no curl, wget, Invoke-WebRequest or pipe to shell command, which was checked with a text search. It does, however, tell the agent to install uv and Ollama by following official instructions on external sites. Those pages may contain remote install scripts. The auditor could not fetch those pages from the audit environment, so what they say at install time is unverified."
+          },
+          "properties": {
+            "severity": "low",
+            "classification": "conditional-risk",
+            "confidence": "medium",
+            "verificationStatus": "partially-verified"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 12,
+                  "endLine": 12,
+                  "snippet": {
+                    "text": "install uv via the [official uv instructions]"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-08",
+          "level": "note",
+          "message": {
+            "text": "Hosted worker data handling. Hosted delegation through OpenCode is optional and must be chosen by the user. The guide limits what is sent: a short sanitized prompt, a temporary directory outside the repository, tools denied, and no screenshots, private source or credentials. What counts as sanitized is not defined, and the data handling terms of the free hosted model were not verified. The meaning of the --archived flag and the model identifier were also not verified."
+          },
+          "properties": {
+            "severity": "low",
+            "classification": "conditional-risk",
+            "confidence": "medium",
+            "verificationStatus": "partially-verified"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/references/setup.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "endLine": 26,
+                  "snippet": {
+                    "text": "Use `opencode run --archived --model <id>` with a short sanitized prompt from a temporary directory outside the repository."
+                  }
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "skills/lean-agent/SKILL.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 16,
+                  "endLine": 16,
+                  "snippet": {
+                    "text": "Use a hosted worker only when selected by the user, with minimal sanitized context."
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-09",
+          "level": "note",
+          "message": {
+            "text": "Skills CLI argument compatibility. The install commands use options that the Skills CLI declares in its source at the inspected commit: --skill, -g, -a with multiple values, -y, and the agent IDs codex and claude-code. The commands were not executed. No incompatibility was found."
+          },
+          "properties": {
+            "severity": "informational",
+            "classification": "informational-observation",
+            "confidence": "high",
+            "verificationStatus": "partially-verified"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md",
+                  "uriBaseId": "TARGET_ROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "endLine": 8,
+                  "snippet": {
+                    "text": "npx skills add thelapyae/lean-agent --skill lean-agent -g -a codex claude-code"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "F-10",
+          "level": "note",
+          "message": {
+            "text": "Repository provenance. The repository has one commit, made on the audit date, and it is not signed. The licence is MIT. Dependency provenance was checked at a basic level: the PyPI project graphifyy lists https://github.com/Graphify-Labs/graphify as its repository, and the Ponytail and Graphify repositories exist and answer git ls-remote. The package name graphifyy with two y characters is unusual, and the auditor did not verify that the upstream project documents that exact name."
+          },
+          "properties": {
+            "severity": "informational",
+            "classification": "informational-observation",
+            "confidence": "high",
+            "verificationStatus": "verified-in-source"
+          }
+        },
+        {
+          "ruleId": "F-11",
+          "level": "note",
+          "message": {
+            "text": "Disputed automated classification (Snyk CRITICAL / FAIL). The commissioning brief states that Snyk reports CRITICAL / FAIL for this skill. The auditor could not open the Skills.sh or Snyk pages from the audit environment, so the specific Snyk findings were not read. For that reason this audit neither confirms nor disputes the Snyk verdict. What can be said is that the five files show no sign of malware, obfuscation, credential harvesting or exfiltration, and that the patterns in F-01 to F-04 are the kind that automated scanners commonly flag."
+          },
+          "properties": {
+            "severity": "informational",
+            "classification": "unverified-claim",
+            "confidence": "low",
+            "verificationStatus": "unverified"
+          }
+        }
+      ],
+      "properties": {
+        "auditId": "KSR-2026-001",
+        "auditor": "Kaung Khant Ko",
+        "aiAssisted": true,
+        "humanVerification": "pending",
+        "targetCodeExecuted": false,
+        "overallRisk": "medium",
+        "note": "Independent AI-assisted static review. Not an official Skills.sh, Snyk or Vercel result."
+      }
+    }
+  ]
+}
