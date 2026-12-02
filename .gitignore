@@ -1,0 +1,7 @@
+# Local drafts that must not be published: private disclosure and outreach messages
+drafts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
